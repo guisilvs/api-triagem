@@ -1,8 +1,8 @@
-import os
+import os #comunica com o sistema
 import json
 import google.generativeai as genai
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 # --- PREPARAR CONEXÃO REMOTA COM LLM ---
@@ -32,7 +32,7 @@ app = FastAPI()
 # CONTRATO DE API
 #entrada de dados do cliente (Front-end)
 class chamadoEntrada(BaseModel):
-        texto: str
+        texto: str = Field(..., min_length=5, description="Tamanho de texto inválido")
 
 #resposta enviada ao cliente
 class analiseSaida(BaseModel):
@@ -54,7 +54,9 @@ def analisar_texto(chamado: chamadoEntrada):
            resposta_ai = modelo_ai.generate_content(texto_final)
            texto_resposta = resposta_ai.text
 
-           #remove caracteres adicionais vindas da IA
+           print(texto_resposta)
+           
+           #tratamento de texto: remove possiveis caracteres adicionais vindas da IA
            texto_resposta = texto_resposta.replace("```json", "").replace("```", "").strip()
 
            #cria um dicionario com o texto da IA
@@ -69,5 +71,11 @@ def analisar_texto(chamado: chamadoEntrada):
 
            return resposta_final
 
+    except json.JSONDecodeError:
+          raise HTTPException(
+                status_code=500,
+                detail="Ocorreu um problema de formatação com a resposta da IA"     
+          )
+    
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erro ao processar a IA: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Erro ao processar a IA: {str(e)}")
