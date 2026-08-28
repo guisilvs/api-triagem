@@ -53,8 +53,6 @@ def analisar_texto(chamado: chamadoEntrada):
            #processamento do texto pela IA
            resposta_ai = modelo_ai.generate_content(texto_final)
            texto_resposta = resposta_ai.text
-
-           print(texto_resposta)
            
            #tratamento de texto: remove possiveis caracteres adicionais vindas da IA
            texto_resposta = texto_resposta.replace("```json", "").replace("```", "").strip()
